@@ -1,0 +1,12 @@
+gold:
+  Name: gold
+  PrettyName: Redmi Note 13 5G
+  DeviceType: phone
+  GridUnit: 21
+  WebkitDpr: 2
+  PrimaryOrientation: Portrait
+  SupportedOrientations:
+    - Portrait
+    - InvertedPortrait
+    - Landscape
+    - InvertedLandscape
