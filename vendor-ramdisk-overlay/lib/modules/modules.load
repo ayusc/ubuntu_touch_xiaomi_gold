@@ -72,9 +72,7 @@ mtk-mmdvfs-ftrace.ko
 mtk-mmdebug-vcp-stub.ko
 mtk-mmdvfs.ko
 mtk-mmdvfs-debug.ko
-mmqos-common.ko
-mmqos-mt6833.ko
-mmqos_wrapper.ko
+# mmqos moved to end so all smi-larb/clkbuf/dvfsrc suppliers bind first
 mtk_iommu.ko
 teeperf.ko
 mtk_iommu_util.ko
@@ -173,3 +171,6 @@ hqsys_pcba.ko
 hqsys_misc.ko
 gf_spi_tee.ko
 fpc1022_tee.ko
+mmqos-common.ko
+mmqos-mt6833.ko
+mmqos_wrapper.ko

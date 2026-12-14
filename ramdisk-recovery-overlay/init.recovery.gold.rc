@@ -3,6 +3,9 @@ on init
     setprop sys.usb.configfs 1
     setprop sys.usb.controller "musb-hdrc"
 
+    # Ensure mmqos/interconnect binds before recovery starts so /dev/dri/card0 is ready
+    write /sys/bus/platform/drivers/mtk-mt6833-mmqos/bind interconnect
+
     insmod /lib/modules/mt6359p-accdet.ko
     insmod /lib/modules/hq_notifier.ko
     insmod /lib/modules/xiaomi_touch.ko
