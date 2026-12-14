@@ -125,6 +125,18 @@ PY
 (cd "$VR_DIR" && find . | cpio -o -H newc --quiet | lz4 -l -9 > "$WORK/ramdisk-vendor_boot.lz4")
 
 echo "=== [3/7] Repacking Halium initrd (lz4) & unified UBports recovery ramdisk ==="
+cat > "$WORK/patch_halium.py" <<'PY'
+p = 'scripts/halium'
+with open(p, 'r') as f:
+    s = f.read()
+old = 'ab_slot_suffix=$(grep -o \'androidboot\\.slot_suffix=..\' /proc/cmdline | tail -1 | cut -d "=" -f2)'
+new = old + '\n\t[ -z "$ab_slot_suffix" ] && [ -f /proc/bootconfig ] && ab_slot_suffix=$(sed -n \'s/^androidboot\\.slot_suffix = "\\(.*\\)"/\\1/p\' /proc/bootconfig | tail -1)'
+assert old in s, 'slot_suffix pattern not found in scripts/halium'
+s = s.replace(old, new)
+with open(p, 'w') as f:
+    f.write(s)
+PY
+
 INITRD_DIR="$WORK/initrd_root"
 rm -rf "$INITRD_DIR"
 mkdir -p "$INITRD_DIR"
@@ -132,17 +144,7 @@ fakeroot -- bash -c "
 set -e
 cd '$INITRD_DIR'
 gzip -dc '$DOWNLOADS/initrd.img-touch-arm64' | cpio -i --quiet
-python3 - <<'PY'
-p = 'scripts/halium'
-with open(p, 'r') as f:
-    s = f.read()
-old = 'ab_slot_suffix=\$(grep -o '\''androidboot\\.slot_suffix=..'\'' /proc/cmdline | tail -1 | cut -d \"=\" -f2)'
-new = old + '\n\t[ -z \"\$ab_slot_suffix\" ] && [ -f /proc/bootconfig ] && ab_slot_suffix=\$(sed -n '\''s/^androidboot\\\\.slot_suffix = \"\\(.*\\)\"/\\1/p'\'' /proc/bootconfig | tail -1)'
-assert old in s, 'slot_suffix pattern not found in scripts/halium'
-s = s.replace(old, new)
-with open(p, 'w') as f:
-    f.write(s)
-PY
+python3 '$WORK/patch_halium.py'
 find . | cpio -o -H newc --quiet | lz4 -l -9 > '$WORK/ramdisk-init_boot.lz4'
 "
 
