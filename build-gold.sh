@@ -23,7 +23,10 @@ TMP="$WORK/tmp"
 OTA_DIR="$WORK/ota"
 OUT="$HERE/out"
 
-rm -rf "$TMP" "$OUT" "$OTA_DIR"
+rm -rf "$TMP"
+if [ "${ONLY_BOOT_DLKM:-0}" != "1" ]; then
+    rm -rf "$OUT" "$OTA_DIR"
+fi
 mkdir -p "$TMP/system" "$TMP/partitions" "$TMP/modstage" "$OTA_DIR" "$OUT"
 
 echo "=== [1/7] Staging kernel modules & running depmod ==="
@@ -36,6 +39,8 @@ echo "Detected kernel version: $KVER"
 MOD_DIR="$TMP/system/lib/modules/$KVER"
 mkdir -p "$MOD_DIR/kernel"
 cp -a "$KERNEL_DIST"/*.ko "$MOD_DIR/kernel/"
+# Remove dummy/duplicate modules that hijack depmod symbol resolution (e.g. init_scp)
+rm -f "$MOD_DIR/kernel/scpsys-dummy.ko" "$MOD_DIR/kernel/mdp_drv_dummy.ko" "$MOD_DIR/kernel/mt6379-battery.ko"
 STRIPS=("$KERNEL_ROOT"/prebuilts/clang/host/linux-x86/clang-r*/bin/llvm-strip)
 LLVM_STRIP="${STRIPS[-1]:-}"
 if [ -n "$LLVM_STRIP" ] && [ -x "$LLVM_STRIP" ]; then
@@ -271,6 +276,16 @@ find "$KERNEL_AARCH64_DIR" -name "*.ko" -exec cp -t "$SDLKM_DIR/lib/modules/" {}
 SDLKM_SIZE=$(du -sb "$SDLKM_DIR" | awk '{print int($1 * 1.35 + 8*1024*1024)}')
 mke2fs -t ext4 -O ^metadata_csum -b 4096 "$WORK/system_dlkm.raw.img" "$((SDLKM_SIZE / 4096))" -d "$SDLKM_DIR"
 img2simg "$WORK/system_dlkm.raw.img" "$OUT/system_dlkm.img"
+
+cp -f "$TMP/partitions/boot.img" "$OUT/boot.img"
+cp -f "$TMP/partitions/vendor_boot.img" "$OUT/vendor_boot.img"
+cp -f "$TMP/partitions/dtbo.img" "$OUT/dtbo.img"
+
+if [ "${ONLY_BOOT_DLKM:-0}" = "1" ]; then
+    echo "=== FAST BUILD COMPLETE (boot, vendor_boot, dtbo, vendor_dlkm, system_dlkm) ==="
+    ls -lh "$OUT"
+    exit 0
+fi
 
 echo "=== [6/7] Building device tarball ==="
 "$BUILD_TOOLS/build-tarball-mainline.sh" "$deviceinfo_codename" "$OUT" "$TMP" "overlaystore"
