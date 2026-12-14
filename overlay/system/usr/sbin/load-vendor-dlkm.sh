@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Load MediaTek vendor_dlkm kernel modules in dependency order after mount-android-partitions.
 MODDIR="/android/vendor_dlkm/lib/modules"
 [ -d "$MODDIR" ] || exit 0
@@ -13,7 +13,7 @@ LOADED_CACHE=""
 
 load_mod() {
     local ko="$1"
-    local base
+    local base deps d path
     base=$(basename "$ko")
     case " $LOADED_CACHE " in
         *" $base "*) return 0 ;;
@@ -22,14 +22,13 @@ load_mod() {
 
     # Load dependencies first from modules.dep
     if [ -f "$MODDIR/modules.dep" ]; then
-        local deps
         deps=$(grep -m1 "^/vendor_dlkm/lib/modules/$base:" "$MODDIR/modules.dep" | cut -d: -f2-)
         for d in $deps; do
             load_mod "$d"
         done
     fi
 
-    local path="$MODDIR/$base"
+    path="$MODDIR/$base"
     [ -f "$path" ] && insmod "$path" 2>/dev/null || true
 }
 

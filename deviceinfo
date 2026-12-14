@@ -57,7 +57,7 @@ deviceinfo_rootfs_image_sector_size="4096"
 deviceinfo_system_partition_size="3584M"
 deviceinfo_super_partition_size="9126805504"
 deviceinfo_super_partition_group="main"
-deviceinfo_use_overlaystore="true"
+deviceinfo_use_overlaystore="false"
 
 # Lomiri / Display
 deviceinfo_grid_unit_px="21"

@@ -317,7 +317,7 @@ if [ "${ONLY_BOOT_DLKM:-0}" = "1" ]; then
 fi
 
 echo "=== [6/7] Building device tarball ==="
-"$BUILD_TOOLS/build-tarball-mainline.sh" "$deviceinfo_codename" "$OUT" "$TMP" "overlaystore"
+"$BUILD_TOOLS/build-tarball-mainline.sh" "$deviceinfo_codename" "$OUT" "$TMP" "usrmerge"
 
 echo "=== [7/7] Preparing OTA & building Ubuntu Touch 24.04 system.img ==="
 cp -f "$DOWNLOADS/ubuntu-touch-android9plus-rootfs-arm64.tar.gz" "$OTA_DIR/"
