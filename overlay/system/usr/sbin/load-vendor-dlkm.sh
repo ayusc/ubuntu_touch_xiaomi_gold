@@ -39,4 +39,21 @@ while IFS= read -r line; do
     load_mod "$line"
 done < "$MODDIR/modules.load"
 
+# Shim libselinux for /vendor/bin/vndservicemanager so it does not abort when SELinux is disabled
+SHIM="/usr/lib/aarch64-linux-gnu/libvndselinux_shim.so"
+if [ -f "$SHIM" ] && [ -x /android/vendor/bin/vndservicemanager ] && [ ! -f /android/vendor/bin/vndservicemanager.real ]; then
+    mkdir -p /run/vndbin_upper /run/vndbin_work /run/vndlib_upper /run/vndlib_work
+    mount -t overlay overlay -o lowerdir=/android/vendor/lib64,upperdir=/run/vndlib_upper,workdir=/run/vndlib_work /android/vendor/lib64 2>/dev/null || true
+    cp -f "$SHIM" /android/vendor/lib64/libvndselinux_shim.so 2>/dev/null || true
+
+    mount -t overlay overlay -o lowerdir=/android/vendor/bin,upperdir=/run/vndbin_upper,workdir=/run/vndbin_work /android/vendor/bin 2>/dev/null || true
+    cp -a /android/vendor/bin/vndservicemanager /android/vendor/bin/vndservicemanager.real 2>/dev/null || true
+    cat > /android/vendor/bin/vndservicemanager <<'WRAP'
+#!/system/bin/sh
+export LD_PRELOAD=/vendor/lib64/libvndselinux_shim.so
+exec /vendor/bin/vndservicemanager.real "$@"
+WRAP
+    chmod 755 /android/vendor/bin/vndservicemanager 2>/dev/null || true
+fi
+
 exit 0
