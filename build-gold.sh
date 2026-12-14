@@ -63,64 +63,14 @@ cp "$HERE/vendor-ramdisk-overlay/lib/modules/modules.load" "$VR_DIR/lib/modules/
 # Also include recovery touch modules so init.recovery.gold.rc can insmod them
 TOUCH_MODS="mt6359p-accdet.ko hq_notifier.ko xiaomi_touch.ko focaltech_tp.ko gt9916r.ko"
 
-python3 - "$MOD_DIR" "$VR_DIR/lib/modules" "$VR_DIR/lib/modules/modules.load" $TOUCH_MODS <<'PY'
-import os, shutil, sys
-
-mod_dir, out_dir, load_file, *extra_mods = sys.argv[1:]
-ko_map = {}
-for root, _, files in os.walk(mod_dir):
-    for f in files:
-        if f.endswith(".ko"):
-            ko_map[f] = os.path.join(root, f)
-
-wanted = []
-with open(load_file) as fh:
-    for line in fh:
-        m = line.strip()
-        if m and not m.startswith("#"):
-            wanted.append(os.path.basename(m))
-for m in extra_mods:
-    wanted.append(m)
-
-deps_map = {}
-with open(os.path.join(mod_dir, "modules.dep")) as fh:
-    for line in fh:
-        line = line.strip()
-        if not line or ":" not in line:
-            continue
-        left, right = line.split(":", 1)
-        k = os.path.basename(left.strip())
-        deps_map[k] = [os.path.basename(x) for x in right.strip().split() if x]
-
-selected = set()
-stack = list(wanted)
-while stack:
-    m = stack.pop()
-    if m in selected:
-        continue
-    if m not in ko_map:
-        print(f"WARN: missing module {m}", file=sys.stderr)
-        continue
-    selected.add(m)
-    for d in deps_map.get(m, []):
-        if d not in selected:
-            stack.append(d)
-
-for m in sorted(selected):
-    shutil.copy2(ko_map[m], os.path.join(out_dir, m))
-
-for meta in ("modules.alias", "modules.softdep", "modules.builtin", "modules.builtin.modinfo"):
-    src = os.path.join(mod_dir, meta)
-    if os.path.exists(src):
-        shutil.copy2(src, os.path.join(out_dir, meta))
-
-with open(os.path.join(out_dir, "modules.dep"), "w") as out_dep:
-    for m in sorted(selected):
-        dlist = " ".join(f"/lib/modules/{d}" for d in deps_map.get(m, []) if d in selected)
-        out_dep.write(f"/lib/modules/{m}:{' ' + dlist if dlist else ''}\n")
-
-print(f"Staged {len(selected)} vendor_ramdisk modules")
-PY
+python3 "$HERE/scripts/stage_modules.py" \
+    --mod-dir "$MOD_DIR" \
+    --out-dir "$VR_DIR/lib/modules" \
+    --dep-prefix "/lib/modules" \
+    --list-file "$VR_DIR/lib/modules/modules.load" \
+    --extra $TOUCH_MODS \
+    --copy-builtin \
+    --label "vendor_ramdisk"
 
 (cd "$VR_DIR" && find . | cpio -o -H newc --quiet | lz4 -l -9 > "$WORK/ramdisk-vendor_boot.lz4")
 
@@ -236,62 +186,12 @@ rm -rf "$VDLKM_DIR"
 mkdir -p "$VDLKM_DIR/lib/modules"
 cp "$HERE/vendor-dlkm/modules.load.vendor" "$VDLKM_DIR/lib/modules/modules.load"
 
-python3 - "$MOD_DIR" "$VDLKM_DIR/lib/modules" "$HERE/vendor-dlkm/modules.list.vendor_dlkm" <<'PY'
-import os, shutil, sys
-
-mod_dir, out_dir, list_file = sys.argv[1:]
-ko_map = {}
-for root, _, files in os.walk(mod_dir):
-    for f in files:
-        if f.endswith(".ko"):
-            ko_map[f] = os.path.join(root, f)
-
-wanted = []
-with open(list_file) as fh:
-    for line in fh:
-        m = line.strip()
-        if m and not m.startswith("#"):
-            wanted.append(os.path.basename(m))
-
-deps_map = {}
-with open(os.path.join(mod_dir, "modules.dep")) as fh:
-    for line in fh:
-        line = line.strip()
-        if not line or ":" not in line:
-            continue
-        left, right = line.split(":", 1)
-        k = os.path.basename(left.strip())
-        deps_map[k] = [os.path.basename(x) for x in right.strip().split() if x]
-
-selected = set()
-stack = list(wanted)
-while stack:
-    m = stack.pop()
-    if m in selected:
-        continue
-    if m not in ko_map:
-        print(f"WARN: missing vendor_dlkm module {m}", file=sys.stderr)
-        continue
-    selected.add(m)
-    for d in deps_map.get(m, []):
-        if d not in selected:
-            stack.append(d)
-
-for m in sorted(selected):
-    shutil.copy2(ko_map[m], os.path.join(out_dir, m))
-
-for meta in ("modules.alias", "modules.softdep"):
-    src = os.path.join(mod_dir, meta)
-    if os.path.exists(src):
-        shutil.copy2(src, os.path.join(out_dir, meta))
-
-with open(os.path.join(out_dir, "modules.dep"), "w") as out_dep:
-    for m in sorted(selected):
-        dlist = " ".join(f"/vendor_dlkm/lib/modules/{d}" for d in deps_map.get(m, []) if d in selected)
-        out_dep.write(f"/vendor_dlkm/lib/modules/{m}:{' ' + dlist if dlist else ''}\n")
-
-print(f"Staged {len(selected)} vendor_dlkm modules")
-PY
+python3 "$HERE/scripts/stage_modules.py" \
+    --mod-dir "$MOD_DIR" \
+    --out-dir "$VDLKM_DIR/lib/modules" \
+    --dep-prefix "/vendor_dlkm/lib/modules" \
+    --list-file "$HERE/vendor-dlkm/modules.list.vendor_dlkm" \
+    --label "vendor_dlkm"
 
 VDLKM_SIZE=$(du -sb "$VDLKM_DIR" | awk '{print int($1 * 1.35 + 16*1024*1024)}')
 mke2fs -t ext4 -O ^metadata_csum -b 4096 "$WORK/vendor_dlkm.raw.img" "$((VDLKM_SIZE / 4096))" -d "$VDLKM_DIR"

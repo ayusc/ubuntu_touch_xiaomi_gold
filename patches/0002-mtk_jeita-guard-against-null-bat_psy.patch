@@ -1,0 +1,28 @@
+From: ayus <ayuschatterjee2003@gmail.com>
+Date: Mon, 14 Dec 2026 16:40:00 +0530
+Subject: [PATCH] power: supply: mtk_jeita: guard against NULL bat_psy
+
+During early Halium initrd boot before the battery power_supply finishes
+probing, charger_thread (mtk_jeita) can dereference a NULL info->bat_psy
+pointer in power_supply_get_property(), causing a kernel NULL pointer
+dereference Oops.
+
+Guard the call with `if (info->bat_psy && ...)` so charger_thread safely
+skips the property read until bat_psy is registered.
+---
+ drivers/power/supply/mtk_jeita.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/power/supply/mtk_jeita.c b/drivers/power/supply/mtk_jeita.c
+index 1111111..2222222 100644
+--- a/drivers/power/supply/mtk_jeita.c
++++ b/drivers/power/supply/mtk_jeita.c
+@@ -215,7 +215,7 @@ static int mtk_jeita_get_battery_info(struct mtk_charger *info)
+ 	if (!info->bat_psy)
+ 		info->bat_psy = power_supply_get_by_name("battery");
+ 
+-	ret = power_supply_get_property(info->bat_psy,
++	if (info->bat_psy && !power_supply_get_property(info->bat_psy,
+ 		POWER_SUPPLY_PROP_TEMP, &prop);
+ 
+ 	return ret;

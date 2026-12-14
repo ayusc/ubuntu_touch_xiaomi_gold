@@ -1,0 +1,35 @@
+From: ayus <ayuschatterjee2003@gmail.com>
+Date: Mon, 14 Dec 2026 18:15:00 +0530
+Subject: [PATCH] scripts/halium: fall back to /proc/bootconfig for slot_suffix
+
+On Android 12+ (GKI 2.0+) devices such as xiaomi/gold, the bootloader
+exports androidboot.slot_suffix via /proc/bootconfig rather than
+/proc/cmdline. Without reading /proc/bootconfig, ab_slot_suffix remains
+empty and mountroot fails to locate /dev/mapper/system_a.
+
+Fall back to /proc/bootconfig whenever androidboot.slot_suffix is not
+present in /proc/cmdline.
+---
+ scripts/halium | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/scripts/halium b/scripts/halium
+index aaaaaaa..bbbbbbb 100644
+--- a/scripts/halium
++++ b/scripts/halium
+@@ -165,6 +165,7 @@ mount_android_partitions() {
+ 
+ 	# On systems with A/B partition layout, current slot is provided via cmdline parameter.
+ 	ab_slot_suffix=$(grep -o 'androidboot\.slot_suffix=..' /proc/cmdline | tail -1 | cut -d "=" -f2)
++	[ -z "$ab_slot_suffix" ] && [ -f /proc/bootconfig ] && ab_slot_suffix=$(sed -n 's/^androidboot\.slot_suffix = "\(.*\)"/\1/p' /proc/bootconfig | tail -1)
+ 	[ ! -z "$ab_slot_suffix" ] && tell_kmsg "A/B slot system detected! Slot suffix is $ab_slot_suffix"
+ 
+ 	cat ${fstab} | while read line; do
+@@ -473,6 +474,7 @@ mountroot() {
+ 
+ 	# On systems with A/B partition layout, current slot is provided via cmdline parameter.
+ 	ab_slot_suffix=$(grep -o 'androidboot\.slot_suffix=..' /proc/cmdline | tail -1 | cut -d "=" -f2)
++	[ -z "$ab_slot_suffix" ] && [ -f /proc/bootconfig ] && ab_slot_suffix=$(sed -n 's/^androidboot\.slot_suffix = "\(.*\)"/\1/p' /proc/bootconfig | tail -1)
+ 	if [ -z "$path" ] && [ ! -z "$ab_slot_suffix" ] ; then
+ 		tell_kmsg "Searching for A/B data partition on slot $ab_slot_suffix."
+ 
