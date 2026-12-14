@@ -1,0 +1,64 @@
+##########
+# Device configuration for Xiaomi Redmi Note 13 5G / POCO X6 Neo 5G (gold)
+# Base: GKI 6.6 (mt6833 / Dimensity 6080), Header v4, Virtual A/B
+
+deviceinfo_name="Redmi Note 13 5G"
+deviceinfo_manufacturer="Xiaomi"
+deviceinfo_codename="gold"
+
+deviceinfo_arch="aarch64"
+deviceinfo_kernel_arch="arm64"
+
+deviceinfo_halium_version="16"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+
+# Kernel (built via Kleaf GKI 6.6 + mgk_64_k66)
+deviceinfo_kernel_source="https://github.com/ayusc/android_kernel_xiaomi_gold"
+deviceinfo_kernel_source_branch="ubuntu-touch"
+deviceinfo_kernel_defconfig="mgk_64_k66_defconfig"
+deviceinfo_kernel_image_name="Image.gz"
+deviceinfo_kernel_clang_compile="true"
+deviceinfo_kernel_llvm_compile="true"
+
+# Kernel command line (boot.img cmdline is empty; bootloader reads vendor_boot cmdline)
+deviceinfo_kernel_cmdline=""
+deviceinfo_kernel_vendor_cmdline="bootopt=64S3,32N2,64N2 systempart=/dev/mapper/system apparmor=1 security=apparmor"
+
+# Boot / vendor_boot image (Header v4)
+deviceinfo_bootimg_header_version="4"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x40080000"
+deviceinfo_flash_offset_ramdisk="0x51100000"
+deviceinfo_flash_offset_tags="0x47c80000"
+deviceinfo_flash_offset_dtb="0x47c80000"
+
+deviceinfo_bootimg_os_version="15"
+deviceinfo_bootimg_os_patch_level="2026-02-01"
+deviceinfo_bootimg_partition_size="67108864"
+deviceinfo_vendor_boot_partition_size="67108864"
+
+# Bootloader never loads boot.img ramdisk; platform init_boot + recovery fragments live in vendor_boot
+deviceinfo_bootimg_has_init_boot_partition="false"
+deviceinfo_has_recovery_partition="false"
+
+# DTB / DTBO
+deviceinfo_bootimg_prebuilt_dtb="prebuilt/mt6833.dtb"
+deviceinfo_prebuilt_dtbo="prebuilt/dtbo.img"
+deviceinfo_skip_dtbo_partition="false"
+
+# Ramdisk & Recovery
+deviceinfo_ramdisk_compression="lz4"
+deviceinfo_use_unified_recovery="true"
+deviceinfo_unified_recovery_ui_density="xxhdpi"
+
+# Rootfs & Dynamic Partitions (super)
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_system_partition_size="3584M"
+deviceinfo_super_partition_size="9126805504"
+deviceinfo_super_partition_group="main"
+deviceinfo_use_overlaystore="true"
+
+# Lomiri / Display
+deviceinfo_grid_unit_px="21"
+deviceinfo_supported_orientations="Portrait,InvertedPortrait,Landscape,InvertedLandscape"

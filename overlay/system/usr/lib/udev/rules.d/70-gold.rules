@@ -1,0 +1,46 @@
+# Udev rules for Xiaomi Redmi Note 13 5G (gold / mt6833)
+# Generated from device/xiaomi/gold/init/ueventd.rc for Halium / Ubuntu Touch
+
+# Graphics / Mali / DRM / ION / DMA-HEAP
+KERNEL=="mali*", MODE="0666", GROUP="video"
+KERNEL=="ion", MODE="0666", GROUP="video"
+KERNEL=="card[0-9]*", SUBSYSTEM=="drm", MODE="0660", GROUP="video"
+SUBSYSTEM=="dma_heap", KERNEL=="mtk_*", MODE="0444", GROUP="video"
+
+# MediaTek Connectivity (WMT / Wi-Fi / BT / GPS / FM)
+KERNEL=="stpwmt", MODE="0660"
+KERNEL=="wmtdetect", MODE="0660"
+KERNEL=="conninfra_dev", MODE="0660"
+KERNEL=="wmtWifi", MODE="0660"
+KERNEL=="stpbt", MODE="0660", GROUP="bluetooth"
+KERNEL=="stpgps*", MODE="0660"
+KERNEL=="gpsdl*", MODE="0660"
+KERNEL=="gps", MODE="0660"
+KERNEL=="gps_emi", MODE="0660"
+KERNEL=="fm", MODE="0660", GROUP="audio"
+
+# Modem / RIL (CCCI)
+KERNEL=="ccci*", MODE="0660", GROUP="radio"
+KERNEL=="ttyC*", MODE="0660", GROUP="radio"
+KERNEL=="eemcs*", MODE="0660", GROUP="radio"
+KERNEL=="emd*", MODE="0660", GROUP="radio"
+KERNEL=="ttySDIO*", MODE="0660", GROUP="radio"
+KERNEL=="ttyRB*", MODE="0660", GROUP="radio"
+
+# Audio & Codec
+KERNEL=="vcu", MODE="0660", GROUP="video"
+KERNEL=="ccci_pcm_*", MODE="0660", GROUP="audio"
+KERNEL=="ccci*aud*", MODE="0660", GROUP="audio"
+
+# Sensors, Camera, NFC, IR
+KERNEL=="hf_manager", MODE="0660"
+KERNEL=="st21nfc", MODE="0660"
+KERNEL=="lirc*", MODE="0660"
+KERNEL=="video*", MODE="0660", GROUP="video"
+KERNEL=="media*", MODE="0660", GROUP="video"
+KERNEL=="v4l-subdev*", MODE="0660", GROUP="video"
+KERNEL=="mtk_hcp", MODE="0660", GROUP="video"
+
+# Display / Backlight / Xiaomi touch & display
+SUBSYSTEM=="mi_display", MODE="0660", GROUP="video"
+KERNEL=="touch", MODE="0660"
