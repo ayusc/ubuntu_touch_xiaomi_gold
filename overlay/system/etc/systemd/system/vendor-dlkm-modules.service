@@ -1,0 +1,14 @@
+[Unit]
+Description=Load MediaTek vendor_dlkm kernel modules
+DefaultDependencies=no
+After=mount-android-partitions.service local-fs.target
+Requires=mount-android-partitions.service
+Before=lightdm.service lxc@android.service NetworkManager.service bluetooth.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/load-vendor-dlkm.sh
+
+[Install]
+WantedBy=multi-user.target
