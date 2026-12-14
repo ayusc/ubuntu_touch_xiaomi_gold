@@ -153,6 +153,14 @@ PROP
 find . | cpio -o -H newc --quiet | gzip -9 > '$WORK/ramdisk-recovery.gz'
 "
 
+# Wrap ramdisk-recovery.img inside an lz4-compressed cpio fragment so Halium initrd
+# finds /ramdisk-recovery.img when booting without androidboot.force_normal_boot=1
+REC_FRAG_DIR="$WORK/recovery_fragment"
+rm -rf "$REC_FRAG_DIR"
+mkdir -p "$REC_FRAG_DIR"
+cp "$WORK/ramdisk-recovery.gz" "$REC_FRAG_DIR/ramdisk-recovery.img"
+(cd "$REC_FRAG_DIR" && find . | cpio -o -H newc --quiet | lz4 -l -9 > "$WORK/ramdisk-recovery-fragment.lz4")
+
 echo "=== [4/7] Building boot.img, vendor_boot.img, dtbo.img, vbmeta.img ==="
 # boot.img: Kernel only (gold bootloader ignores boot.img ramdisk)
 "$MKBOOTIMG" \
@@ -180,7 +188,7 @@ echo "=== [4/7] Building boot.img, vendor_boot.img, dtbo.img, vbmeta.img ==="
     --vendor_cmdline "$deviceinfo_kernel_vendor_cmdline" \
     --ramdisk_type platform --ramdisk_name '' --vendor_ramdisk_fragment "$WORK/ramdisk-vendor_boot.lz4" \
     --ramdisk_type platform --ramdisk_name init_boot --vendor_ramdisk_fragment "$WORK/ramdisk-init_boot.lz4" \
-    --ramdisk_type recovery --ramdisk_name recovery --vendor_ramdisk_fragment "$WORK/ramdisk-recovery.gz" \
+    --ramdisk_type recovery --ramdisk_name recovery --vendor_ramdisk_fragment "$WORK/ramdisk-recovery-fragment.lz4" \
     --vendor_boot "$TMP/partitions/vendor_boot.img"
 
 "$AVBTOOL" add_hash_footer \
