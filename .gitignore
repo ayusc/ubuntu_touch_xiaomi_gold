@@ -1,7 +1,22 @@
-workdir/
+# Build outputs and staging directories
 out/
-build/
+workdir/
+tmp/
+downloads/
+prebuilt/*.img
+prebuilt/*.dtb
+prebuilt/Image*
+
+# Generated images and archives
 *.img
+*.img.raw
 *.tar.xz
 *.tar.gz
-*.tar.build
+*.build
+
+# Editor / OS / Python artifacts
+__pycache__/
+*.pyc
+*.swp
+*~
+.DS_Store

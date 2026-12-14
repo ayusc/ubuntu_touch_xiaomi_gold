@@ -1,0 +1,22 @@
+stages:
+  - build
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+build-device-tarball:
+  stage: build
+  image: ubuntu:24.04
+  script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends bc bison build-essential ca-certificates cpio curl flex git kmod libelf-dev libssl-dev lz4 python3 xz-utils
+    - ./build.sh
+  artifacts:
+    paths:
+      - out/device_gold.tar.xz
+      - out/boot.img
+      - out/vendor_boot.img
+      - out/dtbo.img
+    expire_in: 1 week
+  only:
+    - halium-16.0
