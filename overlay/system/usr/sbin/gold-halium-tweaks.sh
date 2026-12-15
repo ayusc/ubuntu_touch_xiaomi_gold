@@ -9,7 +9,7 @@ for i in $(seq 1 30); do
 done
 
 sleep 3
-for svc in mediaextractor media.transcoding vendor.fps_hal vendor.gpuserv-default vendor.mbrain-default vendor.usb_gadget_default wpa_supplicant; do
+for svc in mediaextractor media.transcoding vendor.fps_hal vendor.gpuserv-default vendor.mbrain-default vendor.usb_gadget_default wpa_supplicant citsensor-hal-1-1; do
     lxc-attach -n android -- /system/bin/setprop ctl.stop "$svc" 2>/dev/null || true
 done
 

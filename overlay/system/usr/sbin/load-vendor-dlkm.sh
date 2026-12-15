@@ -8,36 +8,43 @@ if [ ! -e /vendor_dlkm ] && [ -d /android/vendor_dlkm ]; then
     ln -s /android/vendor_dlkm /vendor_dlkm 2>/dev/null || true
 fi
 
-# Track loaded modules by basename to avoid redundant insmod calls
-LOADED_CACHE=""
+# Resolve all module dependencies in a single awk pass instead of per-module grep
+if [ -f "$MODDIR/modules.dep" ]; then
+    ORDERED_MODS=$(awk -v moddir="$MODDIR" '
+    NR == FNR {
+        sub(/^\/vendor_dlkm\/lib\/modules\//, "", $1)
+        sub(/:$/, "", $1)
+        m = $1
+        deps = ""
+        for (i = 2; i <= NF; i++) {
+            d = $i
+            sub(/^.*\//, "", d)
+            deps = (deps == "" ? d : deps " " d)
+        }
+        dep_map[m] = deps
+        next
+    }
+    /^[[:space:]]*($|#)/ { next }
+    {
+        sub(/^.*\//, "", $0)
+        visit($0)
+    }
+    function visit(mod,   arr, n, i) {
+        if (seen[mod]) return
+        seen[mod] = 1
+        if (mod in dep_map && dep_map[mod] != "") {
+            n = split(dep_map[mod], arr, " ")
+            for (i = 1; i <= n; i++) visit(arr[i])
+        }
+        print moddir "/" mod
+    }' "$MODDIR/modules.dep" "$MODDIR/modules.load")
+else
+    ORDERED_MODS=$(awk -v moddir="$MODDIR" '!/^[[:space:]]*($|#)/ { sub(/^.*\//, ""); print moddir "/" $0 }' "$MODDIR/modules.load")
+fi
 
-load_mod() {
-    local ko="$1"
-    local base deps d path
-    base=$(basename "$ko")
-    case " $LOADED_CACHE " in
-        *" $base "*) return 0 ;;
-    esac
-    LOADED_CACHE="$LOADED_CACHE $base"
-
-    # Load dependencies first from modules.dep
-    if [ -f "$MODDIR/modules.dep" ]; then
-        deps=$(grep -m1 "^/vendor_dlkm/lib/modules/$base:" "$MODDIR/modules.dep" | cut -d: -f2-)
-        for d in $deps; do
-            load_mod "$d"
-        done
-    fi
-
-    path="$MODDIR/$base"
+for path in $ORDERED_MODS; do
     [ -f "$path" ] && insmod "$path" 2>/dev/null || true
-}
-
-while IFS= read -r line; do
-    case "$line" in
-        ""|\#*) continue ;;
-    esac
-    load_mod "$line"
-done < "$MODDIR/modules.load"
+done
 
 # Shim libselinux for /vendor/bin/vndservicemanager so it does not abort when SELinux is disabled
 SHIM="/usr/lib/aarch64-linux-gnu/libvndselinux_shim.so"
