@@ -56,4 +56,8 @@ WRAP
     chmod 755 /android/vendor/bin/vndservicemanager 2>/dev/null || true
 fi
 
+# Ensure Bluetooth VHCI transport is available for bluebinder
+modprobe bluetooth 2>/dev/null || true
+modprobe hci_vhci 2>/dev/null || true
+
 exit 0

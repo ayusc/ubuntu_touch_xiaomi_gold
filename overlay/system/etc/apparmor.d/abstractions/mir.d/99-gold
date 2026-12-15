@@ -1,0 +1,7 @@
+# Halium 16 / Mali-G57 (mt6833) & Android bionic access for confined Lomiri apps
+  /android/vendor/etc/mali_platform.config r,
+  /etc/ubuntu-touch-session.d/** r,
+  /sys/kernel/tracing/trace_marker w,
+  /sys/module/mali_kbase/parameters/** r,
+  @{PROC}/@{pid}/comm r,
+  @{PROC}/sys/kernel/random/boot_id r,
