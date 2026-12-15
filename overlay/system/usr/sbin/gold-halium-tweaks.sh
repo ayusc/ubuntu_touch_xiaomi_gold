@@ -16,6 +16,24 @@ done
 # Ensure urfkill sees wlan0/phy0 after wmt_launcher/wmt-wifi brings up CONNSYS
 systemctl restart urfkill.service 2>/dev/null || true
 
+# Allocate isolated binderfs devices for Waydroid (anbox-*) if binder-control exists
+if [ -e /dev/binderfs/binder-control ] && [ ! -e /dev/anbox-binder ]; then
+    python3 - <<'PY' 2>/dev/null || true
+import fcntl, os, struct
+with open("/dev/binderfs/binder-control", "rb") as f:
+    for node in ("anbox-binder", "anbox-vndbinder", "anbox-hwbinder"):
+        try:
+            fcntl.ioctl(f.fileno(), 0xc1086201, struct.pack("256sII", node.encode(), 0, 0))
+        except FileExistsError:
+            pass
+        src = "/dev/binderfs/" + node
+        dst = "/dev/" + node
+        os.chmod(src, 0o666)
+        if not os.path.lexists(dst):
+            os.symlink(src, dst)
+PY
+fi
+
 # Ensure AppArmor profiles are loaded if early boot raced with lxc-android-config
 if ! systemctl is-active --quiet apparmor.service; then
     /lib/apparmor/apparmor.systemd reload 2>/dev/null || true

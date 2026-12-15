@@ -1,0 +1,4 @@
+# Allow Ubuntu core26+ snaps using Rust uutils-coreutils to execute coreutils helpers
+  /usr/lib/cargo/bin/coreutils/ r,
+  /usr/lib/cargo/bin/coreutils/* ixr,
+  /usr/lib/cargo/bin/* ixr,
