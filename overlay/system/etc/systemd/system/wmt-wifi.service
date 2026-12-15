@@ -1,13 +1,11 @@
 [Unit]
 Description=Enable MediaTek WMT Wi-Fi interface (wlan0)
 After=vendor-dlkm-modules.service lxc-android-config.service
-Before=NetworkManager.service wpa_supplicant.service urfkill.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/bin/sh -c 'for i in $(seq 1 30); do if [ -c /dev/wmtWifi ]; then echo 1 > /dev/wmtWifi && exit 0; fi; sleep 1; done; exit 0'
-ExecStartPost=-/bin/systemctl restart urfkill.service
+ExecStart=/bin/sh -c 'for i in $(seq 1 30); do if [ "$(getprop vendor.connsys.driver.ready 2>/dev/null)" = "yes" ] && [ -c /dev/wmtWifi ]; then echo 1 > /dev/wmtWifi 2>/dev/null && exit 0; fi; sleep 1; done; exit 0'
 
 [Install]
 WantedBy=multi-user.target
