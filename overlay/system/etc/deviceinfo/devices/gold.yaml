@@ -12,6 +12,9 @@ gold:
     - InvertedLandscape
   OfonoPlugin: binder
   PulseaudioModulesDroid_ExtraCardArgs: rate=48000
+  FlashlightSysfsPath: /sys/class/leds/mt6360_flash_ch1/brightness
+  FlashlightSimpleEnableValue: 1
+  FlashlightSimpleDisableValue: 0
   CollapsedPanelHeight: 96
   DisplayCutoutsCollapsed:
     - 0 0 40 96

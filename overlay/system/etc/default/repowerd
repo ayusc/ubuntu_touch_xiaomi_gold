@@ -1,0 +1,2 @@
+# Repowerd configuration for xiaomi-gold
+REPOWERD_QUIRK_NORMAL_BEFORE_DISPLAY_ON_AUTOBRIGHTNESS=never
