@@ -2,7 +2,7 @@ gold:
   Name: gold
   PrettyName: Redmi Note 13 5G
   DeviceType: phone
-  GridUnit: 21
+  GridUnit: 22
   WebkitDpr: 2
   PrimaryOrientation: Portrait
   SupportedOrientations:
@@ -11,6 +11,7 @@ gold:
     - Landscape
     - InvertedLandscape
   OfonoPlugin: binder
+  PulseaudioModulesDroid_ExtraCardArgs: rate=48000
   CollapsedPanelHeight: 96
   DisplayCutoutsCollapsed:
     - 0 0 40 96

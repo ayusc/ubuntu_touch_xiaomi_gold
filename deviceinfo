@@ -60,5 +60,5 @@ deviceinfo_super_partition_group="main"
 deviceinfo_use_overlaystore="false"
 
 # Lomiri / Display
-deviceinfo_grid_unit_px="21"
+deviceinfo_grid_unit_px="22"
 deviceinfo_supported_orientations="Portrait,InvertedPortrait,Landscape,InvertedLandscape"

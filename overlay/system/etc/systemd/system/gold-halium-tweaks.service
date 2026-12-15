@@ -1,0 +1,12 @@
+[Unit]
+Description=Xiaomi gold Halium container power & AppArmor tweaks
+After=lxc@android.service apparmor.service
+Wants=lxc@android.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/sbin/gold-halium-tweaks.sh
+
+[Install]
+WantedBy=multi-user.target

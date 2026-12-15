@@ -4,4 +4,5 @@
   /sys/kernel/tracing/trace_marker w,
   /sys/module/mali_kbase/parameters/** r,
   @{PROC}/@{pid}/comm r,
+  @{PROC}/@{pid}/mountinfo r,
   @{PROC}/sys/kernel/random/boot_id r,
