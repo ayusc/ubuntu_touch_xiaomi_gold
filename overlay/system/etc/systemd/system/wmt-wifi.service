@@ -1,6 +1,6 @@
 [Unit]
 Description=Enable MediaTek WMT Wi-Fi interface (wlan0)
-After=vendor-dlkm-modules.service lxc@android.service
+After=vendor-dlkm-modules.service lxc-android-config.service
 Before=NetworkManager.service wpa_supplicant.service urfkill.service
 
 [Service]

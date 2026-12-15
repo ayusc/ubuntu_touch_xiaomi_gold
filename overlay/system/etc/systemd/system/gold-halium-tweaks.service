@@ -1,7 +1,6 @@
 [Unit]
 Description=Xiaomi gold Halium container power & AppArmor tweaks
-After=lxc@android.service apparmor.service
-Wants=lxc@android.service
+After=lxc-android-config.service apparmor.service
 
 [Service]
 Type=oneshot
