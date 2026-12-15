@@ -13,7 +13,7 @@ gold:
   OfonoPlugin: binder
   PulseaudioModulesDroid_ExtraCardArgs: rate=48000
   FlashlightSysfsPath: /sys/class/leds/mt6360_flash_ch1/brightness
-  FlashlightSimpleEnableValue: 1
+  FlashlightSimpleEnableValue: 31
   FlashlightSimpleDisableValue: 0
   CollapsedPanelHeight: 96
   DisplayCutoutsCollapsed:
